@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { Download, Share2, Sparkles, X } from 'lucide-react'
 import type { SceneId, TreeThemeId, WishItem } from '../types/christmas'
 import {
@@ -42,6 +42,42 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
     mode === 'wish' ? 'postcard' : 'editorial',
   )
   const [rendered, setRendered] = useState<{ key: string; url: string }>({ key: '', url: '' })
+  const previewSlotRef = useRef<HTMLDivElement | null>(null)
+  const [cardBox, setCardBox] = useState<{ w: number; h: number }>({ w: 200, h: 356 })
+
+  // Compute exact 9:16 pixel dimensions from clientWidth/clientHeight via ResizeObserver.
+  // This completely bypasses WebKit / iOS Safari's flex-1 + img max-height: 100% layout bug!
+  useEffect(() => {
+    if (!isOpen) return
+    const el = previewSlotRef.current
+    if (!el) return
+
+    const update = () => {
+      const availW = el.clientWidth - 8
+      const availH = el.clientHeight - 8
+      if (availW < 40 || availH < 40) return
+      const ratio = 9 / 16
+      let h = availH
+      let w = h * ratio
+      if (w > availW) {
+        w = availW
+        h = w / ratio
+      }
+      setCardBox({
+        w: Math.max(60, Math.floor(w)),
+        h: Math.max(107, Math.floor(h)),
+      })
+    }
+
+    update()
+    const raf = window.requestAnimationFrame(update)
+    const ro = new ResizeObserver(update)
+    ro.observe(el)
+    return () => {
+      window.cancelAnimationFrame(raf)
+      ro.disconnect()
+    }
+  }, [isOpen])
 
   const renderKey = isOpen
     ? `${mode}|${template}|${title}|${subtitle}|${wishes.length}|${wish?.id ?? ''}|${themeId}|${sceneId}|${customBgUrl ? 'custom' : 'preset'}`
@@ -107,7 +143,8 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
         })
         return
       }
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
       // Fall back to download
     }
     handleDownload()
@@ -115,12 +152,12 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/82 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center px-3 sm:px-4 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-black/82 backdrop-blur-sm"
       onClick={onClose}
     >
-      {/* Mobile-first flex-col sheet: ALWAYS fits 100% inside 100dvh with ZERO clipping! */}
+      {/* Mobile-first flex-col sheet locked strictly inside safe-area viewport (iOS Safari safe!) */}
       <div
-        className="relative w-full max-w-md h-[90dvh] max-h-[760px] flex flex-col rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-4 sm:p-5 animate-float-up overflow-hidden"
+        className="relative w-full max-w-md h-full max-h-[720px] flex flex-col rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-4 sm:p-5 overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header (shrink-0) */}
@@ -155,7 +192,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => setTemplate(t.id)}
-                className={`py-2 px-2 rounded-xl text-xs font-semibold text-center whitespace-nowrap transition cursor-pointer ${
+                className={`py-2 px-1.5 rounded-xl text-xs font-semibold text-center whitespace-nowrap transition cursor-pointer ${
                   active
                     ? 'bg-amber-400 text-slate-950 shadow'
                     : 'text-slate-200 hover:bg-white/10'
@@ -167,20 +204,28 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
           })}
         </div>
 
-        {/* Safari-Safe Flex-1 Preview (no buggy h-full + aspect-ratio on WebKit!) */}
-        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden py-1 mb-3">
-          {isRendering || !dataUrl ? (
-            <div className="w-[210px] h-[373px] max-h-full rounded-2xl bg-black/65 border border-amber-200/20 flex flex-col items-center justify-center gap-2 px-4">
-              <Sparkles className="w-6 h-6 text-amber-300 animate-spin" />
-              <p className="text-xs text-slate-300">กำลังจัดหน้าการ์ด HD...</p>
-            </div>
-          ) : (
-            <img
-              src={dataUrl}
-              alt="ตัวอย่างการ์ด IG Story"
-              className="max-h-full max-w-full w-auto h-auto object-contain rounded-2xl border border-amber-200/20 shadow-[0_14px_40px_rgba(0,0,0,0.75)]"
-            />
-          )}
+        {/* Exact Pixel 9:16 Preview inside absolute inset-0 (ZERO WebKit flex-img distortion/clipping!) */}
+        <div ref={previewSlotRef} className="relative flex-1 min-h-0 w-full mb-3">
+          <div className="absolute inset-0 flex items-center justify-center">
+            {isRendering || !dataUrl ? (
+              <div
+                style={{ width: `${cardBox.w}px`, height: `${cardBox.h}px` }}
+                className="rounded-2xl bg-black/65 border border-amber-200/20 flex flex-col items-center justify-center gap-2 px-4 shrink-0"
+              >
+                <Sparkles className="w-6 h-6 text-amber-300 animate-spin" />
+                <p className="text-xs text-slate-300 text-center">กำลังจัดหน้าการ์ด HD...</p>
+              </div>
+            ) : (
+              <img
+                src={dataUrl}
+                alt="ตัวอย่างการ์ด IG Story"
+                width={cardBox.w}
+                height={cardBox.h}
+                style={{ width: `${cardBox.w}px`, height: `${cardBox.h}px` }}
+                className="block shrink-0 rounded-2xl border border-amber-200/20 shadow-[0_14px_40px_rgba(0,0,0,0.75)]"
+              />
+            )}
+          </div>
         </div>
 
         {/* Bottom Action Buttons (always pinned & visible at bottom!) */}

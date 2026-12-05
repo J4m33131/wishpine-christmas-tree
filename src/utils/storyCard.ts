@@ -23,9 +23,14 @@ function loadImage(src: string): Promise<HTMLImageElement> {
 async function ensureFontsLoaded() {
   try {
     await Promise.all([
-      document.fonts.load('700 54px Prompt'),
-      document.fonts.load('500 36px Mali'),
-      document.fonts.load('600 30px Fraunces'),
+      document.fonts.load('400 26px Prompt'),
+      document.fonts.load('500 26px Prompt'),
+      document.fonts.load('600 34px Prompt'),
+      document.fonts.load('700 48px Prompt'),
+      document.fonts.load('400 26px Mali'),
+      document.fonts.load('500 40px Mali'),
+      document.fonts.load('600 24px Fraunces'),
+      document.fonts.load('700 88px Fraunces'),
       document.fonts.ready,
     ])
   } catch {
@@ -212,7 +217,8 @@ function wrapText(
     lines.length === maxLines &&
     clean.replace(/\s+/g, '').length > lines.join('').replace(/\s+/g, '').length + 1
   ) {
-    lines[maxLines - 1] = `${lines[maxLines - 1].slice(0, -1)}…`
+    const chars = Array.from(lines[maxLines - 1])
+    lines[maxLines - 1] = `${chars.slice(0, Math.max(1, chars.length - 1)).join('')}…`
   }
   return lines
 }

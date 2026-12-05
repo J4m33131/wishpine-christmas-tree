@@ -889,10 +889,7 @@ export function App() {
               themeId={activeThemeId}
               page={treePage}
               onPageChange={setTreePage}
-              onSelectWish={(w) => {
-                setSelectedWish(w)
-                setHighlightedWishId(w.id)
-              }}
+              onSelectWish={openWishCard}
               pickMode={pickMode}
               selectedSlot={selectedSlot}
               onSelectSlot={handleSelectSlotOnTree}
@@ -1083,7 +1080,7 @@ export function App() {
                 setPickMode(false)
                 setIsHangModalOpen(true)
               }}
-              className="px-3.5 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 active:scale-[0.97] text-slate-950 font-bold text-xs sm:text-sm shadow-[0_6px_24px_rgba(251,191,36,0.45)] flex items-center gap-1.5 transition cursor-pointer"
+              className="px-3.5 sm:px-5 py-2.5 rounded-full bg-gradient-to-r from-amber-400 via-amber-300 to-yellow-300 active:scale-[0.97] text-slate-950 font-bold text-xs sm:text-sm shadow-[0_6px_24px_rgba(251,191,36,0.45)] flex items-center gap-1.5 whitespace-nowrap transition cursor-pointer"
             >
               <Gift className="w-4 h-4" />
               <span>ห้อยของขวัญ</span>
