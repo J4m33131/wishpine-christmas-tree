@@ -199,7 +199,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
                 value={secretHint}
                 onChange={(e) => setSecretHint(e.target.value)}
                 placeholder="เช่น เพื่อนโต๊ะข้างๆ, คนที่ชอบดื่มชาเขียว 🍵"
-                className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-amber-300/40 text-sm text-amber-50 placeholder:text-slate-400 focus:outline-none focus:border-amber-300"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-amber-300/40 text-base sm:text-sm text-amber-50 placeholder:text-slate-400 focus:outline-none focus:border-amber-300"
               />
             ) : (
               <input
@@ -209,7 +209,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
                 value={author}
                 onChange={(e) => setAuthor(e.target.value)}
                 placeholder="เช่น มิ้นต์, ซานต้าฝึกหัด หรือปล่อยว่างเพื่อไม่ระบุชื่อ"
-                className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/50 border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
               />
             )}
           </div>
@@ -236,7 +236,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
                   ? 'เขียนคำอวยพรหรือความในใจถึงเจ้าของต้นคริสต์มาสนี้ได้เลย...'
                   : 'ขอพรวันคริสต์มาสให้ตัวเองหรือส่งกำลังใจดีๆ ให้คนที่ผ่านมาอ่าน...'
               }
-              className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-sm font-hand text-amber-50 placeholder:text-slate-400 placeholder:font-sans focus:outline-none focus:border-amber-300/70 resize-none"
+              className="w-full px-4 py-3 rounded-xl bg-black/50 border border-white/15 text-base sm:text-sm font-hand text-amber-50 placeholder:text-slate-400 placeholder:font-sans focus:outline-none focus:border-amber-300/70 resize-none"
             />
             {error && <p className="mt-1.5 text-xs text-rose-300">{error}</p>}
 
@@ -269,7 +269,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
             <div className="space-y-2 pt-1 border-t border-white/10">
               <div className="flex items-center gap-1.5 text-[11px] text-amber-200/90">
                 <Music className="w-3.5 h-3.5" />
-                <span>แนบเพลงแทนใจ (Spotify / YouTube — ไม่บังคับ)</span>
+                <span>แนบเพลงแทนใจ (YouTube เล่นอัตโนมัติตอนเปิดการ์ด / Spotify — ไม่บังคับ)</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <input
@@ -278,14 +278,14 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
                   value={songTitle}
                   onChange={(e) => setSongTitle(e.target.value)}
                   placeholder="ชื่อเพลง เช่น Last Christmas"
-                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-base sm:text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
                 />
                 <input
                   type="url"
                   value={songUrl}
                   onChange={(e) => setSongUrl(e.target.value)}
                   placeholder="วางลิงก์ Spotify / YouTube"
-                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-base sm:text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
                 />
               </div>
             </div>

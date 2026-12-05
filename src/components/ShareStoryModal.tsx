@@ -20,10 +20,10 @@ interface ShareStoryModalProps {
   onClose: () => void
 }
 
-const TEMPLATES: Array<{ id: StoryCardTemplate; label: string; desc: string }> = [
-  { id: 'editorial', label: 'โปสเตอร์หรู', desc: 'ต้นยักษ์เต็มจอ + กระจกฝ้า' },
-  { id: 'postcard', label: 'โปสการ์ดอุ่นๆ', desc: 'กระดาษครีมลินินขอบทอง' },
-  { id: 'midnight', label: 'ราตรีทองคำ', desc: 'โทนเข้มฟอยล์ทองพรีเมียม' },
+const TEMPLATES: Array<{ id: StoryCardTemplate; label: string }> = [
+  { id: 'editorial', label: 'โปสเตอร์หรู' },
+  { id: 'postcard', label: 'โปสการ์ดอุ่นๆ' },
+  { id: 'midnight', label: 'ราตรีทองคำ' },
 ]
 
 export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
@@ -115,36 +115,39 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/82 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/82 backdrop-blur-sm"
       onClick={onClose}
     >
+      {/* Mobile-first flex-col sheet: ALWAYS fits 100% inside 100dvh with ZERO clipping! */}
       <div
-        className="relative w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-5 sm:p-6 animate-float-up"
+        className="relative w-full max-w-md h-[90dvh] max-h-[760px] flex flex-col rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-4 sm:p-5 animate-float-up overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 p-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer"
-          aria-label="ปิดหน้าต่างแชร์ Story"
-        >
-          <X className="w-5 h-5" />
-        </button>
-
-        <div className="mb-3.5">
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300 mb-0.5">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>IG Story Card (1080 × 1920 HD)</span>
-          </span>
-          <h2 className="text-lg font-bold text-white">
-            {mode === 'wish'
-              ? 'การ์ดคำอธิษฐานสำหรับลง Story'
-              : 'การ์ดชวนเพื่อนมาห้อยของขวัญ'}
-          </h2>
+        {/* Header (shrink-0) */}
+        <div className="shrink-0 flex items-start justify-between gap-2 mb-3">
+          <div>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-300">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>IG Story 9:16 HD</span>
+            </span>
+            <h2 className="text-base sm:text-lg font-bold text-white leading-snug">
+              {mode === 'wish'
+                ? 'การ์ดคำอธิษฐานลง Story'
+                : 'การ์ดชวนเพื่อนมาห้อยของขวัญ'}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1.5 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition cursor-pointer shrink-0"
+            aria-label="ปิดหน้าต่างแชร์ Story"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        {/* 3 Aesthetic Card Template Picker */}
-        <div className="grid grid-cols-3 gap-2 mb-4">
+        {/* Clean Single-Row Segmented Template Tabs (never cramps on 360px phones!) */}
+        <div className="shrink-0 grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-black/50 border border-white/12 mb-3">
           {TEMPLATES.map((t) => {
             const active = template === t.id
             return (
@@ -152,43 +155,45 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
                 key={t.id}
                 type="button"
                 onClick={() => setTemplate(t.id)}
-                className={`p-2 rounded-2xl border text-left transition cursor-pointer ${
+                className={`py-2 px-2 rounded-xl text-xs font-semibold text-center whitespace-nowrap transition cursor-pointer ${
                   active
-                    ? 'bg-amber-400/20 border-amber-300 text-amber-50'
-                    : 'bg-white/5 border-white/12 text-slate-300 hover:bg-white/10'
+                    ? 'bg-amber-400 text-slate-950 shadow'
+                    : 'text-slate-200 hover:bg-white/10'
                 }`}
               >
-                <p className="text-xs font-semibold">{t.label}</p>
-                <p className="text-[10px] opacity-75 leading-tight mt-0.5">{t.desc}</p>
+                {t.label}
               </button>
             )
           })}
         </div>
 
-        {/* Crisp 9:16 Live Preview */}
-        <div className="mx-auto w-full max-w-[300px] aspect-[9/16] rounded-2xl overflow-hidden bg-black/65 border border-amber-200/20 shadow-[0_18px_50px_rgba(0,0,0,0.75)] flex items-center justify-center mb-4">
-          {isRendering || !dataUrl ? (
-            <div className="text-center space-y-2">
-              <Sparkles className="w-6 h-6 text-amber-300 animate-spin mx-auto" />
-              <p className="text-xs text-slate-300">กำลังจัดหน้าการ์ด HD...</p>
-            </div>
-          ) : (
-            <img
-              src={dataUrl}
-              alt="ตัวอย่างการ์ด IG Story"
-              className="w-full h-full object-contain"
-            />
-          )}
+        {/* Flex-1 Height-Constrained 9:16 Preview (guarantees bottom buttons NEVER overflow!) */}
+        <div className="flex-1 min-h-0 flex items-center justify-center py-1 mb-3">
+          <div className="relative h-full max-w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black/65 border border-amber-200/20 shadow-[0_14px_40px_rgba(0,0,0,0.75)] flex items-center justify-center">
+            {isRendering || !dataUrl ? (
+              <div className="text-center space-y-2 px-4">
+                <Sparkles className="w-6 h-6 text-amber-300 animate-spin mx-auto" />
+                <p className="text-xs text-slate-300">กำลังจัดหน้าการ์ด HD...</p>
+              </div>
+            ) : (
+              <img
+                src={dataUrl}
+                alt="ตัวอย่างการ์ด IG Story"
+                className="w-full h-full object-contain"
+              />
+            )}
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5">
+        {/* Bottom Action Buttons (always pinned & visible at bottom!) */}
+        <div className="shrink-0 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             disabled={!dataUrl}
             onClick={handleDownload}
-            className="py-3 px-4 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            className="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>บันทึกรูป HD</span>
           </button>
 
@@ -196,9 +201,9 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             type="button"
             disabled={!dataUrl}
             onClick={handleNativeShare}
-            className="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/18 border border-white/20 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
+            className="py-3 px-3 rounded-2xl bg-white/12 hover:bg-white/20 active:scale-[0.98] border border-white/20 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
           >
-            <Share2 className="w-4 h-4 text-emerald-300" />
+            <Share2 className="w-4 h-4 text-emerald-300 shrink-0" />
             <span>แชร์ลง Story</span>
           </button>
         </div>

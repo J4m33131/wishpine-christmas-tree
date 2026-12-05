@@ -264,7 +264,7 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
-      className={`relative w-full h-full flex items-center justify-center overflow-hidden select-none touch-none ${
+      className={`relative w-full h-full flex items-center justify-center pt-7 pb-16 sm:pt-3 sm:pb-16 overflow-hidden select-none touch-none ${
         zoom > 1 ? (isDragging ? 'cursor-grabbing' : 'cursor-grab') : ''
       }`}
     >
@@ -336,7 +336,7 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
           transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           transition: isDragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative h-[86%] sm:h-[94%] max-h-[960px] aspect-[896/1200] flex items-center justify-center will-change-transform"
+        className="relative h-full max-w-[96vw] max-h-[920px] aspect-[896/1200] flex items-center justify-center will-change-transform"
       >
         {/* Grand upward architectural spotlight beams */}
         <div

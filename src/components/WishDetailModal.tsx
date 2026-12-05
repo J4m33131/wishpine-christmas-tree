@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   Camera,
   ExternalLink,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react'
 import { ORNAMENT_OPTIONS, type WishItem } from '../types/christmas'
+import { parseSongUrl } from '../utils/songEmbed'
 import { OrnamentIcon } from './OrnamentIcon'
 
 interface WishDetailModalProps {
@@ -52,6 +53,11 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
   onTogglePreviewUnlock,
   canPreviewUnlock = false,
 }) => {
+  const parsedSong = useMemo(
+    () => (wish ? parseSongUrl(wish.songUrl, wish.songTitle) : null),
+    [wish],
+  )
+
   if (!wish) return null
 
   const ornamentMeta = ORNAMENT_OPTIONS.find((o) => o.type === wish.ornamentType)
@@ -63,7 +69,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
       onClick={onClose}
     >
       <div
-        className={`relative w-full max-w-md rounded-3xl overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.85)] animate-float-up ${
+        className={`relative w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl shadow-[0_24px_80px_rgba(0,0,0,0.85)] animate-float-up ${
           hasGoldHighlight
             ? 'bg-gradient-to-b from-[#2a2013] via-[#1a140d] to-[#110d09] border-2 border-amber-300/75 shadow-[0_0_50px_rgba(251,191,36,0.28)]'
             : 'bg-gradient-to-b from-[#1e1a17] to-[#100e0d] border border-amber-200/25'
@@ -72,7 +78,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
       >
         {/* Top festive glow header */}
         <div
-          className={`relative pt-7 pb-5 px-6 text-center ${
+          className={`relative pt-6 pb-4 px-5 sm:px-6 text-center ${
             hasGoldHighlight
               ? 'bg-gradient-to-b from-amber-400/25 via-amber-300/5 to-transparent'
               : 'bg-gradient-to-b from-amber-300/12 via-transparent to-transparent'
@@ -88,7 +94,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
           </button>
 
           <div
-            className={`mx-auto w-24 h-24 rounded-3xl flex items-center justify-center p-2 mb-3 ${
+            className={`mx-auto w-20 h-20 sm:w-24 sm:h-24 rounded-3xl flex items-center justify-center p-2 mb-2.5 ${
               hasGoldHighlight
                 ? 'bg-black/50 border-2 border-amber-300/70 shadow-[0_0_36px_rgba(251,191,36,0.45)]'
                 : 'bg-black/45 border border-amber-200/30 shadow-[0_0_26px_rgba(255,209,102,0.18)]'
@@ -115,7 +121,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="px-6 pb-6 space-y-4">
+        <div className="px-5 sm:px-6 pb-5 sm:pb-6 space-y-4">
           {isLocked ? (
             <div className="rounded-2xl bg-black/55 border border-amber-300/30 p-5 text-center space-y-3">
               <div className="mx-auto w-12 h-12 rounded-full bg-amber-400/15 flex items-center justify-center">
@@ -158,27 +164,75 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
                 </span>
               </div>
 
-              {/* Dedicated Song Card if attached */}
-              {(wish.songTitle || wish.songUrl) && (
-                <a
-                  href={wish.songUrl || `https://open.spotify.com/search/${encodeURIComponent(wish.songTitle ?? '')}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/35 text-emerald-100 transition"
-                >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-full bg-emerald-400/25 flex items-center justify-center shrink-0">
-                      <Music className="w-4 h-4 text-emerald-300" />
+              {/* Embedded Playable Song Player (YouTube Autoplay / Spotify Mini / Direct Audio) */}
+              {parsedSong && (
+                <div className="rounded-2xl bg-black/45 border border-emerald-400/35 p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className="w-7 h-7 rounded-full bg-emerald-400/20 flex items-center justify-center shrink-0">
+                        <Music className="w-3.5 h-3.5 text-emerald-300" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[10px] text-emerald-300 font-medium leading-none">
+                          {parsedSong.kind === 'youtube'
+                            ? 'กำลังเล่นเพลงแทนใจ (YouTube)'
+                            : parsedSong.kind === 'spotify'
+                              ? 'เพลงแทนใจ (Spotify)'
+                              : 'เพลงแทนใจที่แนบมา'}
+                        </p>
+                        <p className="text-xs font-semibold text-emerald-50 truncate mt-0.5">
+                          {wish.songTitle || 'เพลงแทนใจคริสต์มาส'}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0">
-                      <p className="text-[10px] text-emerald-300 font-medium">เพลงแทนใจที่แนบมา</p>
-                      <p className="text-xs font-semibold truncate">
-                        {wish.songTitle || 'เปิดฟังเพลงแทนใจ'}
-                      </p>
-                    </div>
+                    <a
+                      href={parsedSong.originalUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="p-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-emerald-200 transition shrink-0"
+                      title="เปิดในแอปต้นทาง"
+                      aria-label="เปิดเพลงในแอปต้นทาง"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                    </a>
                   </div>
-                  <ExternalLink className="w-4 h-4 text-emerald-300 shrink-0" />
-                </a>
+
+                  {parsedSong.kind === 'youtube' && (
+                    <div className="w-full aspect-video rounded-xl overflow-hidden bg-black border border-white/10">
+                      <iframe
+                        key={wish.id}
+                        src={parsedSong.embedUrl}
+                        title={wish.songTitle || 'YouTube song player'}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="w-full h-full border-0"
+                      />
+                    </div>
+                  )}
+
+                  {parsedSong.kind === 'spotify' && (
+                    <iframe
+                      key={wish.id}
+                      src={parsedSong.embedUrl}
+                      title={wish.songTitle || 'Spotify player'}
+                      height="80"
+                      allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                      loading="lazy"
+                      className="w-full rounded-xl border-0"
+                    />
+                  )}
+
+                  {parsedSong.kind === 'audio' && (
+                    <audio
+                      key={wish.id}
+                      src={parsedSong.src}
+                      autoPlay
+                      controls
+                      playsInline
+                      className="w-full h-9"
+                    />
+                  )}
+                </div>
               )}
             </>
           )}

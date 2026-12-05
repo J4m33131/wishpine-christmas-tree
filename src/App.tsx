@@ -469,6 +469,16 @@ export function App() {
     setSelectedWish(updated)
   }
 
+  // Auto-pause background music box when opening a wish card that has an attached song
+  const openWishCard = (w: WishItem) => {
+    if (musicEnabled && (w.songUrl || w.songTitle)) {
+      musicBoxPlayer.stop()
+      setMusicEnabled(false)
+    }
+    setSelectedWish(w)
+    setHighlightedWishId(w.id)
+  }
+
   const handleRandomWish = () => {
     if (wishes.length === 0) {
       showToast('ยังไม่มีของขวัญบนต้นนี้ มาเป็นคนแรกที่ห้อยกันเถอะ 🎁')
@@ -479,8 +489,7 @@ export function App() {
         ? wishes.filter((w) => w.id !== selectedWish.id)
         : wishes
     const picked = candidates[Math.floor(Math.random() * candidates.length)]
-    setSelectedWish(picked)
-    setHighlightedWishId(picked.id)
+    openWishCard(picked)
   }
 
   const handleCreatePersonalTree = async (data: {
@@ -741,10 +750,7 @@ export function App() {
         enabled={floatingWishesEnabled && (mode === 'community' || Boolean(activePersonalTree))}
         isLocked={isTreeLocked}
         featuredWishId={justHungWish?.id ?? null}
-        onSelectWish={(w) => {
-          setSelectedWish(w)
-          setHighlightedWishId(w.id)
-        }}
+        onSelectWish={openWishCard}
       />
 
       {/* Main Locked Full-Viewport Giant Mall Tree Stage */}
@@ -1276,7 +1282,7 @@ export function App() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาชื่อ คำใบ้ หรือคำอธิษฐาน..."
-                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/60"
+                className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-black/50 border border-white/15 text-base sm:text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/60"
               />
             </div>
 
@@ -1292,8 +1298,7 @@ export function App() {
                     key={w.id}
                     type="button"
                     onClick={() => {
-                      setSelectedWish(w)
-                      setHighlightedWishId(w.id)
+                      openWishCard(w)
                       setIsDrawerOpen(false)
                     }}
                     className={`w-full text-left p-3 rounded-2xl border transition flex items-start gap-3 cursor-pointer ${

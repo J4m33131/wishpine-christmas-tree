@@ -115,7 +115,7 @@ export const DonateModal: React.FC<DonateModalProps> = ({
             value={customAmount}
             onChange={(e) => setCustomAmount(e.target.value)}
             placeholder="หรือระบุยอดเอง (บาท)"
-            className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+            className="w-full px-3.5 py-2 rounded-xl bg-black/50 border border-white/15 text-base sm:text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
           />
         </div>
 

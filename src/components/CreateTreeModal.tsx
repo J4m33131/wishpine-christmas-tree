@@ -67,7 +67,7 @@ export const CreateTreeModal: React.FC<CreateTreeModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-xl max-h-[90vh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1e1916] to-[#110e0c] border border-amber-200/20 shadow-[0_24px_70px_rgba(0,0,0,0.75)] p-5 sm:p-6 animate-float-up"
+        className="relative w-full max-w-xl max-h-[90dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1e1916] to-[#110e0c] border border-amber-200/20 shadow-[0_24px_70px_rgba(0,0,0,0.75)] p-4 sm:p-6 animate-float-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -107,7 +107,7 @@ export const CreateTreeModal: React.FC<CreateTreeModalProps> = ({
                   if (error) setError('')
                 }}
                 placeholder="เช่น มิ้นต์, เจมส์"
-                className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
               />
               {error && <p className="mt-1 text-xs text-rose-300">{error}</p>}
             </div>
@@ -127,7 +127,7 @@ export const CreateTreeModal: React.FC<CreateTreeModalProps> = ({
                     ? `ต้นคริสต์มาสของ ${ownerName.trim()}`
                     : 'เช่น ต้นสนแห่งความฝัน'
                 }
-                className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
               />
             </div>
           </div>
@@ -143,7 +143,7 @@ export const CreateTreeModal: React.FC<CreateTreeModalProps> = ({
               value={greeting}
               onChange={(e) => setGreeting(e.target.value)}
               placeholder="เช่น ปีนี้ขอบคุณทุกคนมากเลย มาห้อยของขวัญเขียนอะไรทิ้งไว้ให้หน่อยนะ 🎄"
-              className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70 resize-none"
+              className="w-full px-4 py-2.5 rounded-xl bg-black/45 border border-white/15 text-base sm:text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70 resize-none"
             />
           </div>
 
@@ -187,7 +187,7 @@ export const CreateTreeModal: React.FC<CreateTreeModalProps> = ({
             <label className="block text-sm font-medium text-amber-100 mb-2">
               เลือกสไตล์ต้นคริสต์มาส
             </label>
-            <div className="grid grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {(Object.keys(TREE_THEMES) as TreeThemeId[]).map((id) => {
                 const t = TREE_THEMES[id]
                 const selected = theme === id
