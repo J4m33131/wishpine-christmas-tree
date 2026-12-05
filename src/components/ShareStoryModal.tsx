@@ -167,22 +167,20 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
           })}
         </div>
 
-        {/* Flex-1 Height-Constrained 9:16 Preview (guarantees bottom buttons NEVER overflow!) */}
-        <div className="flex-1 min-h-0 flex items-center justify-center py-1 mb-3">
-          <div className="relative h-full max-w-full aspect-[9/16] rounded-2xl overflow-hidden bg-black/65 border border-amber-200/20 shadow-[0_14px_40px_rgba(0,0,0,0.75)] flex items-center justify-center">
-            {isRendering || !dataUrl ? (
-              <div className="text-center space-y-2 px-4">
-                <Sparkles className="w-6 h-6 text-amber-300 animate-spin mx-auto" />
-                <p className="text-xs text-slate-300">กำลังจัดหน้าการ์ด HD...</p>
-              </div>
-            ) : (
-              <img
-                src={dataUrl}
-                alt="ตัวอย่างการ์ด IG Story"
-                className="w-full h-full object-contain"
-              />
-            )}
-          </div>
+        {/* Safari-Safe Flex-1 Preview (no buggy h-full + aspect-ratio on WebKit!) */}
+        <div className="flex-1 min-h-0 w-full flex items-center justify-center overflow-hidden py-1 mb-3">
+          {isRendering || !dataUrl ? (
+            <div className="w-[210px] h-[373px] max-h-full rounded-2xl bg-black/65 border border-amber-200/20 flex flex-col items-center justify-center gap-2 px-4">
+              <Sparkles className="w-6 h-6 text-amber-300 animate-spin" />
+              <p className="text-xs text-slate-300">กำลังจัดหน้าการ์ด HD...</p>
+            </div>
+          ) : (
+            <img
+              src={dataUrl}
+              alt="ตัวอย่างการ์ด IG Story"
+              className="max-h-full max-w-full w-auto h-auto object-contain rounded-2xl border border-amber-200/20 shadow-[0_14px_40px_rgba(0,0,0,0.75)]"
+            />
+          )}
         </div>
 
         {/* Bottom Action Buttons (always pinned & visible at bottom!) */}

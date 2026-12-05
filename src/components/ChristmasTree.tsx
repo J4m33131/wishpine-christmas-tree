@@ -89,6 +89,7 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
   const safePage = Math.min(page, totalPages - 1)
 
   const stageRef = useRef<HTMLDivElement | null>(null)
+  const [treeBox, setTreeBox] = useState<{ w: number; h: number }>({ w: 360, h: 482 })
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState({ x: 0, y: 0 })
   const [isDragging, setIsDragging] = useState(false)
@@ -133,6 +134,31 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
     applyZoom(1)
     setPan({ x: 0, y: 0 })
   }
+
+  // Compute exact 896:1200 pixel dimensions via ResizeObserver so iOS Safari
+  // NEVER breaks aspect-ratio or misaligns hanging ornaments on the tree!
+  useEffect(() => {
+    const el = stageRef.current
+    if (!el) return
+    const updateBox = () => {
+      const rect = el.getBoundingClientRect()
+      const isSmall = rect.width < 640
+      const availW = Math.max(200, rect.width - (isSmall ? 12 : 32))
+      const availH = Math.max(260, rect.height - (isSmall ? 88 : 80))
+      const ratio = 896 / 1200
+      let h = Math.min(availH, 920)
+      let w = h * ratio
+      if (w > availW) {
+        w = availW
+        h = w / ratio
+      }
+      setTreeBox({ w: Math.round(w), h: Math.round(h) })
+    }
+    updateBox()
+    const ro = new ResizeObserver(updateBox)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
 
   // Smooth wheel zoom attached with passive: false so page never scrolls
   useEffect(() => {
@@ -276,8 +302,8 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
         </div>
       )}
 
-      {/* Floating Right-Side Zoom Controls (Google Maps style) */}
-      <div className="absolute right-3 sm:right-5 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-1.5 p-1.5 rounded-2xl bg-black/65 border border-amber-200/25 backdrop-blur-xl shadow-2xl">
+      {/* Floating Right-Side Zoom Controls (tucked cleanly out of tree branches on mobile) */}
+      <div className="absolute right-2.5 bottom-20 sm:right-5 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2 z-30 flex flex-col items-center gap-1 p-1 sm:p-1.5 rounded-2xl bg-black/65 border border-amber-200/25 backdrop-blur-xl shadow-2xl">
         <button
           type="button"
           onClick={() => applyZoom((z) => z + 0.25)}
@@ -330,13 +356,15 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
         </div>
       )}
 
-      {/* Transformable Zoom & Pan Giant Tree Canvas */}
+      {/* Transformable Zoom & Pan Giant Tree Canvas (exact Safari-safe pixel box) */}
       <div
         style={{
+          width: `${treeBox.w}px`,
+          height: `${treeBox.h}px`,
           transform: `translate3d(${pan.x}px, ${pan.y}px, 0) scale(${zoom})`,
           transition: isDragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
-        className="relative h-full max-w-[96vw] max-h-[920px] aspect-[896/1200] flex items-center justify-center will-change-transform"
+        className="relative flex items-center justify-center will-change-transform shrink-0"
       >
         {/* Grand upward architectural spotlight beams */}
         <div
@@ -406,18 +434,24 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
           })}
         </div>
 
-        {/* Clickable Towering Wishing Star Topper Hotspot */}
+        {/* Clickable Towering Wishing Star Topper Hotspot (soft radial glow, no hard disc!) */}
         <button
           type="button"
           onClick={() => {
             if (!suppressClickRef.current) onStarClick?.()
           }}
           style={{ left: '50%', top: '9.5%' }}
-          className="absolute -translate-x-1/2 -translate-y-1/2 w-16 h-16 sm:w-20 sm:h-20 rounded-full cursor-pointer group focus:outline-none z-20"
+          className="absolute -translate-x-1/2 -translate-y-1/2 w-20 h-20 sm:w-24 sm:h-24 rounded-full cursor-pointer group focus:outline-none z-20 flex items-center justify-center"
           aria-label="ดาวอธิษฐานยอดต้นคริสต์มาสยักษ์"
           title="คลิกที่ดาวยอดต้นคริสต์มาสเพื่อส่งประกายพร ✨"
         >
-          <span className="block w-full h-full rounded-full bg-amber-300/20 group-hover:bg-amber-300/45 blur-lg transition-all duration-300 animate-star-pulse" />
+          <span
+            className="block w-full h-full rounded-full animate-pulse transition-transform duration-300 group-hover:scale-115"
+            style={{
+              background:
+                'radial-gradient(circle, rgba(255, 224, 130, 0.48) 0%, rgba(255, 209, 102, 0.16) 44%, transparent 72%)',
+            }}
+          />
         </button>
 
         {/* Interactive Overlay Layer for 40 Mall-Scale Ornaments & Branch Slots */}

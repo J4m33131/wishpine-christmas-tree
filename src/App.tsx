@@ -580,7 +580,7 @@ export function App() {
       : activePersonalTree?.greeting ?? 'สร้างต้นคริสต์มาสของคุณเองแล้วแชร์ให้เพื่อนมาห้อยของขวัญ'
 
   return (
-    <div className="h-[100dvh] w-screen relative overflow-hidden flex flex-col bg-[#060910]">
+    <div className="fixed inset-0 overflow-hidden flex flex-col bg-[#060910]">
       {/* Single-Mount Active Photorealistic / Custom User Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <img
@@ -616,9 +616,9 @@ export function App() {
       {/* Mobile-Optimized White / VIP Golden Snow Canvas */}
       <SnowCanvas styleMode={snowStyle} />
 
-      {/* Ultra-Clean Locked Single-Row Top Navigation */}
+      {/* Ultra-Clean Locked Single-Row Top Navigation (360px-390px iPhone Safe!) */}
       <header className="relative shrink-0 z-30 backdrop-blur-md bg-black/55 border-b border-white/10 pt-[env(safe-area-inset-top)]">
-        <div className="max-w-[1440px] mx-auto px-2.5 sm:px-5 h-13 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-3">
+        <div className="max-w-[1440px] mx-auto px-2 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-1 sm:gap-3">
           {/* Brand */}
           <button
             type="button"
@@ -626,8 +626,8 @@ export function App() {
             className="flex items-center gap-2 text-left cursor-pointer group shrink-0"
             aria-label="WishPine หน้าหลัก"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 border border-amber-200/40 flex items-center justify-center shadow-lg">
-              <TreePine className="w-4 h-4 text-amber-200" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 border border-amber-200/40 flex items-center justify-center shadow-lg">
+              <TreePine className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-200" />
             </div>
             <div className="hidden sm:block">
               <span className="font-display text-base font-bold tracking-tight text-amber-100 block leading-none">
@@ -642,25 +642,25 @@ export function App() {
             <button
               type="button"
               onClick={() => handleSwitchMode('community')}
-              className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition cursor-pointer ${
+              className={`flex items-center gap-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                 mode === 'community'
                   ? 'bg-amber-400 text-slate-950 shadow'
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <Users className="w-3.5 h-3.5" />
+              <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>ส่วนกลาง</span>
             </button>
             <button
               type="button"
               onClick={() => handleSwitchMode('personal')}
-              className={`flex items-center gap-1 px-2.5 sm:px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition cursor-pointer ${
+              className={`flex items-center gap-1 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-medium transition cursor-pointer ${
                 mode === 'personal'
                   ? 'bg-emerald-400 text-slate-950 shadow'
                   : 'text-slate-200 hover:text-white'
               }`}
             >
-              <Gift className="w-3.5 h-3.5" />
+              <Gift className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
               <span>ส่วนตัว</span>
               {personalTrees.length > 0 && (
                 <span
@@ -681,10 +681,10 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsDonateOpen(true)}
-              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border bg-amber-400/18 hover:bg-amber-400/28 border-amber-300/50 text-amber-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1 px-2 sm:px-3 py-1 sm:py-1.5 rounded-full border bg-amber-400/18 hover:bg-amber-400/28 border-amber-300/50 text-amber-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer"
               title="โดเนทสนับสนุนเว็บ"
             >
-              <Coffee className="w-3.5 h-3.5 text-amber-300" />
+              <Coffee className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-300" />
               <span>โดเนท</span>
             </button>
 

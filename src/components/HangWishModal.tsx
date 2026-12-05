@@ -97,7 +97,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4">
+        <div className="flex items-center gap-3 mb-4 pr-8">
           <div
             className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 p-1.5 transition ${
               useGoldGlow
@@ -120,7 +120,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Ornament Selector */}
           <div>
-            <div className="flex items-center justify-between mb-2">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 mb-2">
               <label className="text-sm font-medium text-amber-100">
                 1. เลือกของตกแต่งที่จะห้อย
               </label>
