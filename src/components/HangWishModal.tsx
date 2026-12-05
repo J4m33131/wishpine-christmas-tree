@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { Crown, EyeOff, MapPin, Music, Sparkles, X } from 'lucide-react'
+import { EyeOff, MapPin, Music, Sparkles, X } from 'lucide-react'
 import { ORNAMENT_OPTIONS, type OrnamentType } from '../types/christmas'
 import { OrnamentIcon } from './OrnamentIcon'
 
@@ -8,10 +8,8 @@ interface HangWishModalProps {
   treeName: string
   isPersonalTree: boolean
   selectedSlot: number | null
-  isVip: boolean
   onClose: () => void
   onRequestPickSlot: () => void
-  onOpenDonate: () => void
   onSubmit: (data: {
     ornamentType: OrnamentType
     author: string
@@ -21,7 +19,7 @@ interface HangWishModalProps {
     secretHint?: string
     songTitle?: string
     songUrl?: string
-    useVipGlow: boolean
+    useGoldGlow: boolean
   }) => void
 }
 
@@ -37,10 +35,8 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
   treeName,
   isPersonalTree,
   selectedSlot,
-  isVip,
   onClose,
   onRequestPickSlot,
-  onOpenDonate,
   onSubmit,
 }) => {
   const [ornamentType, setOrnamentType] = useState<OrnamentType>('gift-red')
@@ -50,7 +46,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
   const [message, setMessage] = useState('')
   const [songTitle, setSongTitle] = useState('')
   const [songUrl, setSongUrl] = useState('')
-  const [useVipGlow, setUseVipGlow] = useState(true)
+  const [useGoldGlow, setUseGoldGlow] = useState(false)
   const [error, setError] = useState('')
 
   if (!isOpen) return null
@@ -72,9 +68,9 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
       slotIndex: selectedSlot ?? undefined,
       isSecretSanta,
       secretHint: isSecretSanta ? secretHint : undefined,
-      songTitle: isVip ? songTitle : undefined,
-      songUrl: isVip ? songUrl : undefined,
-      useVipGlow: isVip && useVipGlow,
+      songTitle,
+      songUrl,
+      useGoldGlow,
     })
     setMessage('')
     setSecretHint('')
@@ -88,7 +84,7 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#100d0b] border border-amber-200/25 shadow-[0_24px_80px_rgba(0,0,0,0.8)] p-5 sm:p-6 animate-float-up"
+        className="relative w-full max-w-lg max-h-[92dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#100d0b] border border-amber-200/25 shadow-[0_24px_80px_rgba(0,0,0,0.8)] p-5 sm:p-6 animate-float-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -103,8 +99,8 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
         {/* Header */}
         <div className="flex items-center gap-3 mb-4">
           <div
-            className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 p-1.5 ${
-              isVip && useVipGlow
+            className={`w-14 h-14 rounded-2xl border flex items-center justify-center shrink-0 p-1.5 transition ${
+              useGoldGlow
                 ? 'bg-amber-400/20 border-amber-300 shadow-[0_0_24px_rgba(251,191,36,0.45)]'
                 : 'bg-white/8 border-white/15'
             }`}
@@ -258,69 +254,41 @@ export const HangWishModal: React.FC<HangWishModalProps> = ({
             </div>
           </div>
 
-          {/* VIP Special Perks Section: Glowing Aura + Song Dedicate */}
-          <div className="rounded-2xl bg-gradient-to-br from-amber-500/10 to-yellow-500/5 border border-amber-300/30 p-3.5 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-200">
-                <Crown className="w-4 h-4 text-amber-300" />
-                <span>สิทธิ์พิเศษ Santa Supporter VIP</span>
+          {/* Gold Highlight + Song Dedicate (Free for everyone!) */}
+          <div className="rounded-2xl bg-white/5 border border-amber-200/20 p-3.5 space-y-3">
+            <label className="flex items-center gap-2.5 text-xs font-medium text-amber-100 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={useGoldGlow}
+                onChange={(e) => setUseGoldGlow(e.target.checked)}
+                className="accent-amber-400 w-4 h-4 rounded cursor-pointer"
+              />
+              <span>ใส่แสงทองไฮไลท์รอบของขวัญบนต้น + การ์ดขอบทอง ✨</span>
+            </label>
+
+            <div className="space-y-2 pt-1 border-t border-white/10">
+              <div className="flex items-center gap-1.5 text-[11px] text-amber-200/90">
+                <Music className="w-3.5 h-3.5" />
+                <span>แนบเพลงแทนใจ (Spotify / YouTube — ไม่บังคับ)</span>
               </div>
-              {!isVip && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose()
-                    onOpenDonate()
-                  }}
-                  className="text-[11px] px-2.5 py-1 rounded-full bg-amber-400 text-slate-950 font-semibold hover:brightness-105 transition cursor-pointer"
-                >
-                  ปลดล็อกด้วยโดเนท ☕
-                </button>
-              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  maxLength={48}
+                  value={songTitle}
+                  onChange={(e) => setSongTitle(e.target.value)}
+                  placeholder="ชื่อเพลง เช่น Last Christmas"
+                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                />
+                <input
+                  type="url"
+                  value={songUrl}
+                  onChange={(e) => setSongUrl(e.target.value)}
+                  placeholder="วางลิงก์ Spotify / YouTube"
+                  className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
+                />
+              </div>
             </div>
-
-            {isVip ? (
-              <>
-                <label className="flex items-center gap-2.5 text-xs text-amber-100 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={useVipGlow}
-                    onChange={(e) => setUseVipGlow(e.target.checked)}
-                    className="accent-amber-400 w-4 h-4 rounded cursor-pointer"
-                  />
-                  <span>เปิดออร่าทองเรืองแสง + การ์ดกรอบทอง VIP ✨</span>
-                </label>
-
-                <div className="space-y-2 pt-1">
-                  <div className="flex items-center gap-1.5 text-[11px] text-amber-200/90">
-                    <Music className="w-3.5 h-3.5" />
-                    <span>แนบเพลงแทนใจ (Spotify / YouTube — ไม่บังคับ)</span>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      maxLength={48}
-                      value={songTitle}
-                      onChange={(e) => setSongTitle(e.target.value)}
-                      placeholder="ชื่อเพลง เช่น Last Christmas"
-                      className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
-                    />
-                    <input
-                      type="url"
-                      value={songUrl}
-                      onChange={(e) => setSongUrl(e.target.value)}
-                      placeholder="วางลิงก์ Spotify / YouTube"
-                      className="px-3 py-2 rounded-xl bg-black/50 border border-white/12 text-xs text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-300/70"
-                    />
-                  </div>
-                </div>
-              </>
-            ) : (
-              <p className="text-[11px] text-amber-100/75 leading-relaxed">
-                โดเนทสนับสนุนซานต้าเพื่อปลดล็อก <strong>ของห้อยออร่าทองเรืองแสง</strong>,{' '}
-                <strong>การ์ดคำอธิษฐานกรอบทอง</strong> และ <strong>แนบเพลง Spotify/YouTube</strong> ในของขวัญได้เลย!
-              </p>
-            )}
           </div>
 
           {/* Submit */}

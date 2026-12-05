@@ -6,7 +6,6 @@ import {
   Cloud,
   Coffee,
   Copy,
-  Crown,
   Gift,
   Heart,
   Image as ImageIcon,
@@ -45,7 +44,6 @@ import {
   fetchTotalWishesCount,
   fetchWishesByTree,
   getPersonalTrees,
-  getSupporterStatus,
   getTotalWishesCount,
   getTreeIdFromUrl,
   getUserReactions,
@@ -67,7 +65,6 @@ import {
   SCENE_BACKGROUNDS,
   type SceneId,
   type SnowStyle,
-  type SupporterStatus,
   TREE_THEMES,
   type TreeThemeId,
   type WishItem,
@@ -172,7 +169,6 @@ export function App() {
   )
   const [totalCloudWishes, setTotalCloudWishes] = useState<number>(() => getTotalWishesCount())
   const [reactions, setReactions] = useState<UserReactions>(() => getUserReactions())
-  const [supporter, setSupporter] = useState<SupporterStatus>(() => getSupporterStatus())
 
   // Interactive UI states
   const [treePage, setTreePage] = useState(0)
@@ -380,11 +376,6 @@ export function App() {
 
   const handleSelectTrack = (id: MusicTrackId) => {
     const info = MUSIC_TRACKS.find((t) => t.id === id)
-    if (info?.vipOnly && !supporter.isVip) {
-      setIsDonateOpen(true)
-      showToast('เพลงนี้เป็นสิทธิ์พิเศษ Santa Supporter VIP ☕👑')
-      return
-    }
     setMusicTrack(id)
     musicBoxPlayer.setTrack(id)
     if (!musicEnabled) {
@@ -396,12 +387,8 @@ export function App() {
 
   const handleCycleSnow = () => {
     if (snowStyle === 'white') {
-      if (supporter.isVip) {
-        setSnowStyle('gold')
-        showToast('เปิดโหมดหิมะประกายทอง VIP ✨❄️')
-      } else {
-        setSnowStyle('off')
-      }
+      setSnowStyle('gold')
+      showToast('เปลี่ยนเป็นหิมะประกายทอง ✨❄️')
     } else if (snowStyle === 'gold') {
       setSnowStyle('off')
     } else {
@@ -430,7 +417,7 @@ export function App() {
     secretHint?: string
     songTitle?: string
     songUrl?: string
-    useVipGlow: boolean
+    useGoldGlow: boolean
   }) => {
     const created = await createWish(
       {
@@ -443,7 +430,7 @@ export function App() {
         secretHint: data.secretHint,
         songTitle: data.songTitle,
         songUrl: data.songUrl,
-        isVip: data.useVipGlow,
+        isVip: data.useGoldGlow,
       },
       wishes,
     )
@@ -457,7 +444,7 @@ export function App() {
     setHighlightedWishId(created.id)
     setJustHungWish(created)
     playSparkleChime()
-    fireFestiveConfetti(data.useVipGlow)
+    fireFestiveConfetti(data.useGoldGlow)
     showToast('ห้อยของขวัญขึ้นต้นคริสต์มาสยักษ์แล้ว! ✨🎄')
 
     window.setTimeout(() => {
@@ -465,14 +452,12 @@ export function App() {
     }, 4500)
   }
 
-  const handleUnlockVip = async (data: { supporterName?: string; amount: number }) => {
-    const next = await unlockSupporterVipAsync(data)
-    setSupporter(next)
-    setSnowStyle('gold')
+  const handleDonateThankYou = async (amount: number) => {
+    await unlockSupporterVipAsync({ amount })
     setIsDonateOpen(false)
     playSparkleChime()
     fireFestiveConfetti(true)
-    showToast('ขอบคุณมากครับ! ปลดล็อกสิทธิ์ Santa Supporter VIP ครบทุกข้อแล้ว 👑✨')
+    showToast('ขอบคุณที่สนับสนุนเว็บมากนะครับ ขอให้มีความสุขในวันคริสต์มาส! ❤️🎄')
   }
 
   const handleReact = async (wishId: string, kind: 'hearts' | 'sparkles') => {
@@ -687,24 +672,11 @@ export function App() {
             <button
               type="button"
               onClick={() => setIsDonateOpen(true)}
-              className={`inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border text-[11px] sm:text-xs font-semibold transition cursor-pointer ${
-                supporter.isVip
-                  ? 'bg-gradient-to-r from-amber-400/25 to-yellow-300/25 border-amber-300 text-amber-200'
-                  : 'bg-amber-400/18 hover:bg-amber-400/28 border-amber-300/50 text-amber-100'
-              }`}
-              title="โดเนทสนับสนุนซานต้าเพื่อปลดล็อกสิทธิ์ VIP"
+              className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-full border bg-amber-400/18 hover:bg-amber-400/28 border-amber-300/50 text-amber-100 text-[11px] sm:text-xs font-semibold transition cursor-pointer"
+              title="โดเนทสนับสนุนเว็บ"
             >
-              {supporter.isVip ? (
-                <>
-                  <Crown className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="hidden sm:inline">VIP</span>
-                </>
-              ) : (
-                <>
-                  <Coffee className="w-3.5 h-3.5 text-amber-300" />
-                  <span className="hidden sm:inline">โดเนท VIP</span>
-                </>
-              )}
+              <Coffee className="w-3.5 h-3.5 text-amber-300" />
+              <span>โดเนท</span>
             </button>
 
             <button
@@ -1088,7 +1060,6 @@ export function App() {
                             : 'bg-white/6 border-white/12 text-slate-200 hover:bg-white/12'
                         }`}
                       >
-                        {t.vipOnly && !supporter.isVip && <Lock className="w-2.5 h-2.5 text-amber-300" />}
                         <span>{t.label}</span>
                       </button>
                     )
@@ -1336,9 +1307,8 @@ export function App() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-amber-100 truncate flex items-center gap-1">
-                          {w.isVip && <Crown className="w-3 h-3 text-amber-300 shrink-0" />}
-                          <span>{w.author}</span>
+                        <span className="text-xs font-semibold text-amber-100 truncate">
+                          {w.author}
                         </span>
                         <div className="flex items-center gap-2 text-[11px] text-slate-300 shrink-0">
                           <span className="inline-flex items-center gap-0.5">
@@ -1383,14 +1353,12 @@ export function App() {
             treeName={currentTreeTitle}
             isPersonalTree={mode === 'personal'}
             selectedSlot={selectedSlot}
-            isVip={supporter.isVip}
             onClose={() => setIsHangModalOpen(false)}
             onRequestPickSlot={() => {
               setIsHangModalOpen(false)
               setPickMode(true)
               showToast('แตะวงกลมสีทองบนกิ่งต้นยักษ์เพื่อเลือกตำแหน่งห้อยของขวัญ 📍')
             }}
-            onOpenDonate={() => setIsDonateOpen(true)}
             onSubmit={handleHangWish}
           />
         )}
@@ -1406,9 +1374,8 @@ export function App() {
         {isDonateOpen && (
           <DonateModal
             isOpen={isDonateOpen}
-            supporter={supporter}
             onClose={() => setIsDonateOpen(false)}
-            onUnlockVip={handleUnlockVip}
+            onThankYou={handleDonateThankYou}
           />
         )}
 
@@ -1423,9 +1390,7 @@ export function App() {
             themeId={activeThemeId}
             sceneId={activeScene}
             customBgUrl={effectiveCustomBg}
-            isVip={supporter.isVip}
             onClose={() => setStoryModal((s) => ({ ...s, open: false }))}
-            onOpenDonate={() => setIsDonateOpen(true)}
           />
         )}
       </Suspense>

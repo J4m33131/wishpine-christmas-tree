@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react'
-import { Crown, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import type { WishItem } from '../types/christmas'
 import { OrnamentIcon } from './OrnamentIcon'
 
@@ -61,7 +61,6 @@ export const FloatingWishesLayer: React.FC<FloatingWishesLayerProps> = ({
         </span>
 
         <div className="flex items-center gap-1.5 whitespace-nowrap">
-          {isVip && <Crown className="w-3 h-3 text-amber-300 shrink-0" />}
           {isLocked && <Lock className="w-3 h-3 text-amber-300 shrink-0" />}
           <span
             className={`font-hand text-xs ${

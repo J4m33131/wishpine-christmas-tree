@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Crown, Download, Share2, Sparkles, X } from 'lucide-react'
+import { Download, Share2, Sparkles, X } from 'lucide-react'
 import type { SceneId, TreeThemeId, WishItem } from '../types/christmas'
 import {
   renderTreeInviteStoryCard,
@@ -17,9 +17,7 @@ interface ShareStoryModalProps {
   themeId: TreeThemeId
   sceneId: SceneId
   customBgUrl?: string | null
-  isVip: boolean
   onClose: () => void
-  onOpenDonate: () => void
 }
 
 const TEMPLATES: Array<{ id: StoryCardTemplate; label: string; desc: string }> = [
@@ -38,9 +36,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
   themeId,
   sceneId,
   customBgUrl = null,
-  isVip,
   onClose,
-  onOpenDonate,
 }) => {
   const [template, setTemplate] = useState<StoryCardTemplate>(
     mode === 'wish' ? 'postcard' : 'editorial',
@@ -48,7 +44,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
   const [rendered, setRendered] = useState<{ key: string; url: string }>({ key: '', url: '' })
 
   const renderKey = isOpen
-    ? `${mode}|${template}|${title}|${subtitle}|${wishes.length}|${wish?.id ?? ''}|${themeId}|${sceneId}|${customBgUrl ? 'custom' : 'preset'}|${isVip}`
+    ? `${mode}|${template}|${title}|${subtitle}|${wishes.length}|${wish?.id ?? ''}|${themeId}|${sceneId}|${customBgUrl ? 'custom' : 'preset'}`
     : ''
 
   useEffect(() => {
@@ -57,7 +53,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
 
     const task =
       mode === 'wish' && wish
-        ? renderWishStoryCard({ wish, treeName: title, sceneId, customBgUrl, template, isVip })
+        ? renderWishStoryCard({ wish, treeName: title, sceneId, customBgUrl, template })
         : renderTreeInviteStoryCard({
             title,
             subtitle,
@@ -66,7 +62,6 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             sceneId,
             customBgUrl,
             template,
-            isVip,
           })
 
     task
@@ -80,7 +75,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
     return () => {
       active = false
     }
-  }, [isOpen, renderKey, mode, template, title, subtitle, wishes, wish, themeId, sceneId, customBgUrl, isVip])
+  }, [isOpen, renderKey, mode, template, title, subtitle, wishes, wish, themeId, sceneId, customBgUrl])
 
   const dataUrl = rendered.key === renderKey ? rendered.url : ''
   const isRendering = isOpen && !dataUrl
@@ -124,7 +119,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
       onClick={onClose}
     >
       <div
-        className="relative w-full max-w-lg max-h-[94vh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-5 sm:p-6 animate-float-up"
+        className="relative w-full max-w-lg max-h-[94dvh] overflow-y-auto rounded-3xl bg-gradient-to-b from-[#1d1814] to-[#0f0c0a] border border-amber-200/25 shadow-[0_24px_85px_rgba(0,0,0,0.88)] p-5 sm:p-6 animate-float-up"
         onClick={(e) => e.stopPropagation()}
       >
         <button
@@ -170,7 +165,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
           })}
         </div>
 
-        {/* Larger Crisp 9:16 Live Preview */}
+        {/* Crisp 9:16 Live Preview */}
         <div className="mx-auto w-full max-w-[300px] aspect-[9/16] rounded-2xl overflow-hidden bg-black/65 border border-amber-200/20 shadow-[0_18px_50px_rgba(0,0,0,0.75)] flex items-center justify-center mb-4">
           {isRendering || !dataUrl ? (
             <div className="text-center space-y-2">
@@ -185,20 +180,6 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             />
           )}
         </div>
-
-        {!isVip && (
-          <button
-            type="button"
-            onClick={() => {
-              onClose()
-              onOpenDonate()
-            }}
-            className="w-full mb-3 px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-300/35 text-xs text-amber-200 flex items-center justify-center gap-1.5 transition cursor-pointer"
-          >
-            <Crown className="w-3.5 h-3.5 text-amber-300" />
-            <span>โดเนทเพื่อปลดล็อกกรอบฟอยล์ทอง VIP + ลบลายน้ำ</span>
-          </button>
-        )}
 
         <div className="grid grid-cols-2 gap-2.5">
           <button

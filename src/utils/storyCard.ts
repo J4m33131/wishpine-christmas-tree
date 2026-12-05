@@ -231,7 +231,6 @@ export async function renderTreeInviteStoryCard(params: {
   sceneId: SceneId
   customBgUrl?: string | null
   template: StoryCardTemplate
-  isVip: boolean
 }): Promise<string> {
   await ensureFontsLoaded()
   const W = 1080
@@ -244,7 +243,7 @@ export async function renderTreeInviteStoryCard(params: {
   const scene = SCENE_BACKGROUNDS[params.sceneId]
   const bgSrc = params.customBgUrl || scene.imageSrc
   const theme = TREE_THEMES[params.themeId]
-  const isGoldFrame = params.isVip || params.template === 'midnight'
+  const isGoldFrame = params.template === 'midnight'
 
   // 1. Cinematic Background
   if (params.template === 'midnight') {
@@ -350,11 +349,9 @@ export async function renderTreeInviteStoryCard(params: {
     ctx.font = '500 24px Prompt, sans-serif'
     ctx.fillText('วาง Link Sticker ที่นี่  ·  ' + `${params.wishes.length} ของขวัญ`, W / 2, boxY + 53)
 
-    if (!params.isVip) {
-      ctx.fillStyle = 'rgba(87, 76, 65, 0.45)'
-      ctx.font = '500 22px Fraunces, Prompt, serif'
-      ctx.fillText('WishPine', W / 2, 1746)
-    }
+    ctx.fillStyle = 'rgba(87, 76, 65, 0.45)'
+    ctx.font = '500 22px Fraunces, Prompt, serif'
+    ctx.fillText('WishPine', W / 2, 1746)
 
     return canvas.toDataURL('image/png')
   }
@@ -396,11 +393,7 @@ export async function renderTreeInviteStoryCard(params: {
   ctx.textAlign = 'center'
   ctx.fillStyle = '#FDE68A'
   ctx.font = '600 24px Fraunces, Prompt, serif'
-  ctx.fillText(
-    params.isVip ? 'SANTA SUPPORTER  ·  WINTER 2026' : 'WISHPINE  ·  WINTER 2026',
-    W / 2,
-    126,
-  )
+  ctx.fillText('WISHPINE  ·  WINTER 2026', W / 2, 126)
   drawGoldHairlineOrnament(ctx, W / 2, 152, 180, 'rgba(253, 224, 71, 0.7)')
 
   ctx.save()
@@ -473,11 +466,9 @@ export async function renderTreeInviteStoryCard(params: {
   ctx.font = '500 24px Prompt, sans-serif'
   ctx.fillText('แตะแปะสติกเกอร์ลิงก์ IG Story ตรงนี้', W / 2, slotY + 49)
 
-  if (!params.isVip) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-    ctx.font = '500 22px Fraunces, Prompt, serif'
-    ctx.fillText('WishPine  ·  Christmas Wish Tree', W / 2, 1862)
-  }
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
+  ctx.font = '500 22px Fraunces, Prompt, serif'
+  ctx.fillText('WishPine  ·  Christmas Wish Tree', W / 2, 1862)
 
   drawEditorialBorder(ctx, W, H, isGoldFrame)
   return canvas.toDataURL('image/png')
@@ -528,7 +519,6 @@ export async function renderWishStoryCard(params: {
   sceneId: SceneId
   customBgUrl?: string | null
   template: StoryCardTemplate
-  isVip: boolean
 }): Promise<string> {
   await ensureFontsLoaded()
   const W = 1080
@@ -542,7 +532,7 @@ export async function renderWishStoryCard(params: {
   const bgSrc = params.customBgUrl || scene.imageSrc
   const meta =
     ORNAMENT_OPTIONS.find((o) => o.type === params.wish.ornamentType) ?? ORNAMENT_OPTIONS[0]
-  const isGold = params.isVip || Boolean(params.wish.isVip) || params.template === 'midnight'
+  const isGold = Boolean(params.wish.isVip) || params.template === 'midnight'
 
   // Soft cinematic blurred background
   await drawBackgroundCover(ctx, bgSrc, W, H, 12)
@@ -599,11 +589,7 @@ export async function renderWishStoryCard(params: {
   ctx.textAlign = 'center'
   ctx.fillStyle = isLightPaper ? '#9A6B2F' : '#FDE68A'
   ctx.font = '600 24px Fraunces, Prompt, serif'
-  ctx.fillText(
-    params.wish.isVip ? 'SANTA SUPPORTER WISH  ·  2026' : 'CHRISTMAS WISH CARD  ·  2026',
-    W / 2,
-    cardY + 96,
-  )
+  ctx.fillText('CHRISTMAS WISH CARD  ·  2026', W / 2, cardY + 96)
   drawGoldHairlineOrnament(
     ctx,
     W / 2,
@@ -684,11 +670,9 @@ export async function renderWishStoryCard(params: {
   ctx.font = '500 28px Prompt, sans-serif'
   ctx.fillText('มาห้อยของขวัญขอคำอธิษฐานบนต้นคริสต์มาสยักษ์ด้วยกัน', W / 2, 1735)
 
-  if (!params.isVip) {
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.48)'
-    ctx.font = '500 24px Fraunces, Prompt, serif'
-    ctx.fillText('WishPine  ·  Christmas Wish Tree', W / 2, 1815)
-  }
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.48)'
+  ctx.font = '500 24px Fraunces, Prompt, serif'
+  ctx.fillText('WishPine  ·  Christmas Wish Tree', W / 2, 1815)
 
   drawEditorialBorder(ctx, W, H, isGold)
   return canvas.toDataURL('image/png')

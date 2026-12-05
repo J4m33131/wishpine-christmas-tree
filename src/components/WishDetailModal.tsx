@@ -1,7 +1,6 @@
 import React from 'react'
 import {
   Camera,
-  Crown,
   ExternalLink,
   Heart,
   Lock,
@@ -56,7 +55,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
   if (!wish) return null
 
   const ornamentMeta = ORNAMENT_OPTIONS.find((o) => o.type === wish.ornamentType)
-  const isVip = Boolean(wish.isVip)
+  const hasGoldHighlight = Boolean(wish.isVip)
 
   return (
     <div
@@ -65,7 +64,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
     >
       <div
         className={`relative w-full max-w-md rounded-3xl overflow-hidden shadow-[0_24px_80px_rgba(0,0,0,0.85)] animate-float-up ${
-          isVip
+          hasGoldHighlight
             ? 'bg-gradient-to-b from-[#2a2013] via-[#1a140d] to-[#110d09] border-2 border-amber-300/75 shadow-[0_0_50px_rgba(251,191,36,0.28)]'
             : 'bg-gradient-to-b from-[#1e1a17] to-[#100e0d] border border-amber-200/25'
         }`}
@@ -74,7 +73,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
         {/* Top festive glow header */}
         <div
           className={`relative pt-7 pb-5 px-6 text-center ${
-            isVip
+            hasGoldHighlight
               ? 'bg-gradient-to-b from-amber-400/25 via-amber-300/5 to-transparent'
               : 'bg-gradient-to-b from-amber-300/12 via-transparent to-transparent'
           }`}
@@ -90,7 +89,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
 
           <div
             className={`mx-auto w-24 h-24 rounded-3xl flex items-center justify-center p-2 mb-3 ${
-              isVip
+              hasGoldHighlight
                 ? 'bg-black/50 border-2 border-amber-300/70 shadow-[0_0_36px_rgba(251,191,36,0.45)]'
                 : 'bg-black/45 border border-amber-200/30 shadow-[0_0_26px_rgba(255,209,102,0.18)]'
             }`}
@@ -99,12 +98,6 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
           </div>
 
           <div className="flex items-center justify-center gap-1.5 flex-wrap mb-1.5">
-            {isVip && (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-950 text-[10px] font-bold">
-                <Crown className="w-3 h-3" />
-                <span>Santa Supporter</span>
-              </span>
-            )}
             <span className="inline-block px-3 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-[11px] text-amber-200">
               {ornamentMeta?.label ?? 'ของขวัญคริสต์มาส'}
             </span>
@@ -149,7 +142,7 @@ export const WishDetailModal: React.FC<WishDetailModalProps> = ({
             <>
               <div
                 className={`relative rounded-2xl p-5 shadow-inner ${
-                  isVip
+                  hasGoldHighlight
                     ? 'bg-gradient-to-b from-[#FFFDF5] to-[#FEF5DC] text-slate-800 border-2 border-amber-300/80'
                     : 'bg-[#FFFDF7]/95 text-slate-800 border border-amber-200/60'
                 }`}

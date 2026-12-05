@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
-  Crown,
   Lock,
   Move,
   Plus,
@@ -501,12 +500,7 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
                   >
                     <OrnamentIcon type={wish.ornamentType} className="w-full h-full" />
 
-                    {isVip && (
-                      <span className="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-300 to-yellow-500 border border-amber-100 flex items-center justify-center shadow-md">
-                        <Crown className="w-2 h-2 text-slate-950" />
-                      </span>
-                    )}
-
+                    {/* Christmas Dec 25 lock pip */}
                     {lockedMessages && (
                       <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-slate-950/95 border border-amber-300/75 flex items-center justify-center shadow">
                         <Lock className="w-2 h-2 text-amber-300" />
@@ -516,7 +510,6 @@ export const ChristmasTree: React.FC<ChristmasTreeProps> = ({
                 </div>
 
                 <span className="pointer-events-none absolute left-1/2 -translate-x-1/2 -top-7 whitespace-nowrap px-2 py-0.5 rounded-full bg-black/92 border border-amber-200/50 text-[10px] font-medium text-amber-50 shadow-xl opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200 flex items-center gap-1">
-                  {isVip && <Crown className="w-2.5 h-2.5 text-amber-300" />}
                   <span>
                     {wish.isSecretSanta ? '🕵️ ซานต้าปริศนา' : wish.author}
                   </span>

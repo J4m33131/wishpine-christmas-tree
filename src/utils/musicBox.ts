@@ -75,13 +75,12 @@ export function playSparkleChime() {
 export interface TrackInfo {
   id: MusicTrackId
   label: string
-  vipOnly: boolean
 }
 
 export const MUSIC_TRACKS: TrackInfo[] = [
-  { id: 'wish', label: 'We Wish You a Merry Christmas', vipOnly: false },
-  { id: 'silent', label: 'Silent Night (VIP)', vipOnly: true },
-  { id: 'jingle', label: 'Jingle Bells (VIP)', vipOnly: true },
+  { id: 'wish', label: 'We Wish You a Merry Christmas' },
+  { id: 'silent', label: 'Silent Night' },
+  { id: 'jingle', label: 'Jingle Bells' },
 ]
 
 const MELODIES: Record<MusicTrackId, { beatMs: number; notes: Array<[number, number]> }> = {
