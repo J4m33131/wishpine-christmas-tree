@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-sans: 'Prompt', system-ui, -apple-system, sans-serif;
+    --font-hand: 'Mali', 'Prompt', cursive;
+    --font-display: 'Fraunces', 'Prompt', serif;
+  }
+
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #060910;
+    color: #fff8ee;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ornament-sway,
+  .animate-twinkle,
+  .animate-star-pulse,
+  .animate-fireplace-flicker {
+    animation: none !important;
+  }
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Gentle hanging sway animation for ornaments */
+@keyframes ornament-sway {
+  0%, 100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.8deg);
+  }
+}
+
+@keyframes twinkle-soft {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.88);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes star-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 12px rgba(255, 209, 102, 0.65)) drop-shadow(0 0 26px rgba(255, 183, 3, 0.4));
+    transform: scale(1);
+  }
+  50% {
+    filter: drop-shadow(0 0 22px rgba(255, 226, 138, 0.95)) drop-shadow(0 0 42px rgba(255, 183, 3, 0.75));
+    transform: scale(1.07);
+  }
+}
+
+@keyframes fireplace-flicker {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  25% {
+    opacity: 0.56;
+  }
+  50% {
+    opacity: 0.48;
+  }
+  75% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slot-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes wish-marquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-wish-marquee {
+  display: flex;
+  width: max-content;
+  animation: wish-marquee 52s linear infinite;
+  will-change: transform;
+}
+
+.wish-marquee-wrap:hover .animate-wish-marquee {
+  animation-play-state: paused;
+}
+
+.animate-ornament-sway {
+  transform-origin: 50% 6%;
+  animation: ornament-sway 4.4s ease-in-out infinite;
+}
+
+.animate-twinkle {
+  animation: twinkle-soft 2.6s ease-in-out infinite;
+}
+
+.animate-star-pulse {
+  transform-origin: center;
+  animation: star-pulse 3.4s ease-in-out infinite;
+}
+
+.animate-fireplace-flicker {
+  animation: fireplace-flicker 3.6s ease-in-out infinite;
+}
+
+.animate-float-up {
+  animation: float-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-slot-pulse {
+  animation: slot-pulse 1.8s ease-in-out infinite;
+}
+
+/* Custom warm scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.45);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 209, 102, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 209, 102, 0.5);
+}
