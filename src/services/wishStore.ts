@@ -1,3 +1,4 @@
+import type { SupabaseClient } from '@supabase/supabase-js'
 import { isSupabaseEnabled, supabase } from '../lib/supabase'
 import {
   type OrnamentType,
@@ -260,9 +261,68 @@ export function getTotalWishesCount(): number {
   return getAllLocalWishes().length
 }
 
+function insertWishRow(client: SupabaseClient, wish: WishItem) {
+  return client
+    .from('wishes')
+    .insert({
+      id: wish.id,
+      tree_id: wish.treeId,
+      ornament_type: wish.ornamentType,
+      author: wish.author,
+      message: wish.message,
+      slot_index: wish.slotIndex,
+      hearts: 0,
+      sparkles: 0,
+      is_secret_santa: Boolean(wish.isSecretSanta),
+      secret_hint: wish.secretHint ?? null,
+      song_title: wish.songTitle ?? null,
+      song_url: wish.songUrl ?? null,
+      is_vip: Boolean(wish.isVip),
+    })
+    .select()
+    .single()
+}
+
+function insertTreeRow(client: SupabaseClient, tree: PersonalTree) {
+  return client.from('trees').insert({
+    id: tree.id,
+    name: tree.name,
+    owner_name: tree.ownerName,
+    greeting: tree.greeting,
+    theme: tree.theme,
+    scene: tree.scene ?? 'winter-aurora',
+    custom_bg_url: tree.customBgUrl ?? null,
+    unlock_on_christmas: tree.unlockOnChristmas,
+  })
+}
+
+/** Wishes hung while the cloud was unreachable live only in localStorage (seed rows are demo data). */
+function getUnsyncedWishes(treeId: string): WishItem[] {
+  return getWishesByTree(treeId).filter((w) => w.id.startsWith('wish-'))
+}
+
+/** Send wishes stranded on this device now that the cloud answers. Returns those still not accepted. */
+async function syncStrandedWishes(client: SupabaseClient, treeId: string): Promise<WishItem[]> {
+  const left: WishItem[] = []
+  for (const wish of getUnsyncedWishes(treeId)) {
+    let { error } = await insertWishRow(client, wish)
+    // 23503: the personal tree itself never reached the cloud either
+    const tree = error?.code === '23503' ? getPersonalTrees().find((t) => t.id === treeId) : undefined
+    if (tree) {
+      await insertTreeRow(client, tree)
+      error = (await insertWishRow(client, wish)).error
+    }
+    // 23505: already there, e.g. another tab got to it first
+    if (error && error.code !== '23505') left.push({ ...wish, pendingSync: true })
+    else saveAllLocalWishes(getAllLocalWishes().filter((w) => w.id !== wish.id))
+  }
+  return left
+}
+
 export async function fetchWishesByTree(treeId: string): Promise<WishItem[]> {
   if (!supabase) return getWishesByTree(treeId)
 
+  const stranded = getUnsyncedWishes(treeId)
   const { data, error } = await supabase
     .from('wishes')
     .select('*')
@@ -273,7 +333,11 @@ export async function fetchWishesByTree(treeId: string): Promise<WishItem[]> {
   if (error || !data) {
     return getWishesByTree(treeId)
   }
-  return (data as DbWishRow[]).map(mapWishRow)
+  const rows = (data as DbWishRow[]).map(mapWishRow)
+  if (stranded.length === 0) return rows
+  const left = await syncStrandedWishes(supabase, treeId)
+  const known = new Set([...left, ...rows].map((w) => w.id))
+  return [...left, ...stranded.filter((w) => !known.has(w.id)), ...rows]
 }
 
 export async function fetchTotalWishesCount(): Promise<number> {
@@ -338,29 +402,12 @@ export async function createWish(
   }
 
   if (supabase) {
-    const { data, error } = await supabase
-      .from('wishes')
-      .insert({
-        id: newWish.id,
-        tree_id: newWish.treeId,
-        ornament_type: newWish.ornamentType,
-        author: newWish.author,
-        message: newWish.message,
-        slot_index: newWish.slotIndex,
-        hearts: 0,
-        sparkles: 0,
-        is_secret_santa: Boolean(newWish.isSecretSanta),
-        secret_hint: newWish.secretHint ?? null,
-        song_title: newWish.songTitle ?? null,
-        song_url: newWish.songUrl ?? null,
-        is_vip: Boolean(newWish.isVip),
-      })
-      .select()
-      .single()
-
+    const { data, error } = await insertWishRow(supabase, newWish)
     if (!error && data) {
       return mapWishRow(data as DbWishRow)
     }
+    console.error('Wish not saved to the cloud:', error)
+    newWish.pendingSync = true
   }
 
   // Fallback to localStorage
@@ -541,16 +588,7 @@ export async function createPersonalTreeAsync(input: {
   }
 
   if (supabase) {
-    await supabase.from('trees').insert({
-      id: tree.id,
-      name: tree.name,
-      owner_name: tree.ownerName,
-      greeting: tree.greeting,
-      theme: tree.theme,
-      scene: tree.scene ?? 'winter-aurora',
-      custom_bg_url: null,
-      unlock_on_christmas: tree.unlockOnChristmas,
-    })
+    await insertTreeRow(supabase, tree)
   }
 
   savePersonalTreeLocal(tree)

@@ -146,6 +146,25 @@
   animation: float-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+@keyframes scene-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.animate-scene-fade {
+  animation: scene-fade 0.9s ease-out forwards;
+}
+
+/* Blurring a live 3D canvas behind the UI costs more than drawing the scene itself */
+.scene-3d [class*='backdrop-blur'] {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 .animate-slot-pulse {
   animation: slot-pulse 1.8s ease-in-out infinite;
 }

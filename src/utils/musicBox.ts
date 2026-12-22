@@ -15,7 +15,7 @@ function getAudioContextClass(): AudioCtxConstructor | null {
 
 let sharedCtx: AudioContext | null = null
 
-function ensureContext(): AudioContext | null {
+export function ensureContext(): AudioContext | null {
   const Ctx = getAudioContextClass()
   if (!Ctx) return null
   if (!sharedCtx) {

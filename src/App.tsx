@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { type ComponentType, lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import confetti from 'canvas-confetti'
 import {
   Camera,
@@ -29,10 +29,10 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
-import { ChristmasTree } from './components/ChristmasTree'
 import { FloatingWishesLayer } from './components/FloatingWishesLayer'
 import { OrnamentIcon } from './components/OrnamentIcon'
 import { SnowCanvas } from './components/SnowCanvas'
+import type { TreeStage3DProps } from './components/TreeStage3D'
 import { WishDetailModal } from './components/WishDetailModal'
 import { isSupabaseEnabled } from './lib/supabase'
 import {
@@ -75,6 +75,14 @@ import {
   loadCustomBackground,
 } from './utils/imageUpload'
 import { MUSIC_TRACKS, musicBoxPlayer, playSparkleChime } from './utils/musicBox'
+
+// Only devices without WebGL (or a failed 3D download) ever fetch the 2D tree
+const loadFlatTree = () =>
+  import('./components/ChristmasTree').then((m) => ({ default: m.ChristmasTree }))
+const ChristmasTree = lazy(loadFlatTree)
+const TreeStage3D = lazy<ComponentType<TreeStage3DProps>>(() =>
+  import('./components/TreeStage3D').then((m) => ({ default: m.TreeStage3D })).catch(loadFlatTree),
+)
 
 // Code-split heavy modals so mobile initial load is blazingly fast
 const CreateTreeModal = lazy(() =>
@@ -173,6 +181,8 @@ export function App() {
   // Interactive UI states
   const [treePage, setTreePage] = useState(0)
   const [treeZoom, setTreeZoom] = useState(1)
+  const [use3d, setUse3d] = useState(true)
+  const [riding, setRiding] = useState(false)
   const [isDrawerOpen, setIsDrawerOpen] = useState(false)
   const [isScenePopoverOpen, setIsScenePopoverOpen] = useState(false)
   const [isHangModalOpen, setIsHangModalOpen] = useState(false)
@@ -272,9 +282,19 @@ export function App() {
   // Fetch wishes from Supabase (or localStorage fallback) & subscribe to Realtime updates
   useEffect(() => {
     let active = true
+    const startedAt = Date.now()
+    // Show this tree's local copy at once instead of the previous tree's gifts
+    // oxlint-disable-next-line react/set-state-in-effect
+    setWishes(getWishesByTree(activeTreeId))
 
     fetchWishesByTree(activeTreeId).then((list) => {
-      if (active) setWishes(list)
+      if (!active) return
+      // A slow response must not wipe a gift hung while it was loading
+      const known = new Set(list.map((w) => w.id))
+      setWishes((prev) => [
+        ...prev.filter((w) => !known.has(w.id) && new Date(w.createdAt).getTime() > startedAt - 5000),
+        ...list,
+      ])
     })
 
     fetchTotalWishesCount().then((cnt) => {
@@ -302,6 +322,7 @@ export function App() {
     setSelectedSlot(null)
     setPickMode(false)
     setPreviewUnlocked(false)
+    setRiding(false)
   }
 
   const filteredWishes = useMemo(() => {
@@ -445,7 +466,11 @@ export function App() {
     setJustHungWish(created)
     playSparkleChime()
     fireFestiveConfetti(data.useGoldGlow)
-    showToast('ห้อยของขวัญขึ้นต้นคริสต์มาสยักษ์แล้ว! ✨🎄')
+    showToast(
+      created.pendingSync
+        ? 'ระบบออนไลน์ขัดข้อง เก็บของขวัญไว้ในเครื่องนี้ก่อน คนอื่นยังไม่เห็น จะส่งให้ใหม่ครั้งหน้าที่เปิดเว็บ'
+        : 'ห้อยของขวัญขึ้นต้นคริสต์มาสยักษ์แล้ว! ✨🎄',
+    )
 
     window.setTimeout(() => {
       setHighlightedWishId((curr) => (curr === created.id ? null : curr))
@@ -579,8 +604,34 @@ export function App() {
       ? 'คลิกที่ของขวัญแต่ละชิ้นบนต้นยักษ์เพื่ออ่านคำอธิษฐาน หรือห้อยกล่องของขวัญของคุณขึ้นต้นนี้'
       : activePersonalTree?.greeting ?? 'สร้างต้นคริสต์มาสของคุณเองแล้วแชร์ให้เพื่อนมาห้อยของขวัญ'
 
+  const treeProps = {
+    wishes,
+    themeId: activeThemeId,
+    page: treePage,
+    onPageChange: setTreePage,
+    onSelectWish: openWishCard,
+    pickMode,
+    selectedSlot,
+    onSelectSlot: handleSelectSlotOnTree,
+    lockedMessages: isTreeLocked,
+    onStarClick: handleStarClick,
+    highlightedWishId,
+    onZoomChange: setTreeZoom,
+  }
+
+  // Nothing to animate behind a full-screen modal: stop rendering and let the phone rest
+  const isSceneCovered =
+    isDrawerOpen ||
+    isHangModalOpen ||
+    isCreateTreeOpen ||
+    isDonateOpen ||
+    storyModal.open ||
+    selectedWish !== null
+
   return (
-    <div className="fixed inset-0 overflow-hidden flex flex-col bg-[#060910]">
+    <div
+      className={`fixed inset-0 overflow-hidden flex flex-col bg-[#060910] ${use3d ? 'scene-3d' : ''}`}
+    >
       {/* Single-Mount Active Photorealistic / Custom User Background */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <img
@@ -614,7 +665,7 @@ export function App() {
       </div>
 
       {/* Mobile-Optimized White / VIP Golden Snow Canvas */}
-      <SnowCanvas styleMode={snowStyle} />
+      {!use3d && <SnowCanvas styleMode={snowStyle} />}
 
       {/* Ultra-Clean Locked Single-Row Top Navigation (360px-390px iPhone Safe!) */}
       <header className="relative shrink-0 z-30 backdrop-blur-md bg-black/55 border-b border-white/10 pt-[env(safe-area-inset-top)]">
@@ -747,7 +798,7 @@ export function App() {
       {/* Single Clean Marquee Row right beneath header */}
       <FloatingWishesLayer
         wishes={wishes}
-        enabled={floatingWishesEnabled && (mode === 'community' || Boolean(activePersonalTree))}
+        enabled={floatingWishesEnabled && !riding && (mode === 'community' || Boolean(activePersonalTree))}
         isLocked={isTreeLocked}
         featuredWishId={justHungWish?.id ?? null}
         onSelectWish={openWishCard}
@@ -785,7 +836,7 @@ export function App() {
             {/* Ultra-compact Mobile Top Pill */}
             <div
               className={`sm:hidden absolute top-2 left-1/2 -translate-x-1/2 z-20 flex items-center gap-1.5 px-3 py-1 rounded-full bg-black/55 border border-amber-200/25 backdrop-blur-md text-[11px] text-amber-50 whitespace-nowrap max-w-[90vw] transition-opacity duration-300 ${
-                treeZoom > 1.25 ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                treeZoom > 1.25 || riding ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
               <span className="truncate font-semibold">{currentTreeTitle}</span>
@@ -796,7 +847,7 @@ export function App() {
             {/* Desktop Floating HUD Info */}
             <div
               className={`hidden sm:block absolute top-3 left-5 z-20 max-w-xs space-y-1.5 transition-opacity duration-300 ${
-                treeZoom > 1.25 ? 'opacity-0 pointer-events-none' : 'opacity-100'
+                treeZoom > 1.25 || riding ? 'opacity-0 pointer-events-none' : 'opacity-100'
               }`}
             >
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/55 border border-amber-200/25 backdrop-blur-md text-[11px] text-amber-100 shadow-lg">
@@ -852,9 +903,11 @@ export function App() {
             </div>
 
             {/* Post-Hang Viral Celebration Banner */}
-            {justHungWish && (
+            {justHungWish && !riding && (
               <div className="absolute top-10 sm:top-3 left-1/2 -translate-x-1/2 z-30 px-3.5 py-2 rounded-2xl bg-black/82 border border-amber-300/55 backdrop-blur-xl shadow-2xl flex flex-wrap items-center justify-center gap-2 animate-float-up max-w-[94vw]">
-                <span className="text-xs text-amber-50 font-medium">🎁 ห้อยแล้ว!</span>
+                <span className="text-xs text-amber-50 font-medium">
+                  {justHungWish.pendingSync ? '🎁 เก็บไว้ในเครื่องนี้ รอส่งขึ้นต้น' : '🎁 ห้อยแล้ว!'}
+                </span>
                 <button
                   type="button"
                   onClick={() =>
@@ -884,26 +937,34 @@ export function App() {
             )}
 
             {/* ZOOMABLE & PANNABLE MONUMENTAL CHRISTMAS TREE */}
-            <ChristmasTree
-              wishes={wishes}
-              themeId={activeThemeId}
-              page={treePage}
-              onPageChange={setTreePage}
-              onSelectWish={openWishCard}
-              pickMode={pickMode}
-              selectedSlot={selectedSlot}
-              onSelectSlot={handleSelectSlotOnTree}
-              lockedMessages={isTreeLocked}
-              onStarClick={handleStarClick}
-              highlightedWishId={highlightedWishId}
-              onZoomChange={setTreeZoom}
-            />
+            <Suspense
+              fallback={
+                <div className="w-full h-full flex items-center justify-center text-sm text-amber-100/85 animate-pulse">
+                  กำลังประดับไฟต้นคริสต์มาส...
+                </div>
+              }
+            >
+              {use3d ? (
+                <TreeStage3D
+                  {...treeProps}
+                  backdropUrl={activeBgImage}
+                  outdoors={!effectiveCustomBg && activeScene === 'winter-aurora'}
+                  snowStyle={snowStyle}
+                  paused={isSceneCovered}
+                  riding={riding}
+                  onRidingChange={setRiding}
+                  onUnsupported={() => setUse3d(false)}
+                />
+              ) : (
+                <ChristmasTree {...treeProps} />
+              )}
+            </Suspense>
           </div>
         )}
       </main>
 
       {/* Safe-Area Floating Bottom Action Dock */}
-      {(mode === 'community' || activePersonalTree) && (
+      {!riding && (mode === 'community' || activePersonalTree) && (
         <div className="fixed bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 -translate-x-1/2 z-30 w-max max-w-[96vw]">
           {isScenePopoverOpen && (
             <div className="mb-2.5 p-4 rounded-3xl bg-black/88 border border-amber-200/25 backdrop-blur-xl shadow-2xl w-[92vw] max-w-[390px] max-h-[68dvh] overflow-y-auto mx-auto space-y-3.5 animate-float-up">
@@ -1359,8 +1420,7 @@ export function App() {
             onRequestPickSlot={() => {
               setIsHangModalOpen(false)
               setPickMode(true)
-              showToast('แตะวงกลมสีทองบนกิ่งต้นยักษ์เพื่อเลือกตำแหน่งห้อยของขวัญ 📍')
-            }}
+                          }}
             onSubmit={handleHangWish}
           />
         )}
@@ -1415,7 +1475,7 @@ export function App() {
 
       {/* Floating Toast */}
       {toast && (
-        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-black/90 border border-amber-300/50 text-amber-100 text-xs sm:text-sm shadow-2xl backdrop-blur-md animate-float-up whitespace-nowrap max-w-[92vw] truncate">
+        <div className="fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-2xl bg-black/90 border border-amber-300/50 text-amber-100 text-xs sm:text-sm shadow-2xl backdrop-blur-md w-max max-w-[92vw] text-center">
           {toast}
         </div>
       )}

@@ -18,7 +18,7 @@ import {
 } from '../types/christmas'
 import { OrnamentIcon } from './OrnamentIcon'
 
-interface ChristmasTreeProps {
+export interface ChristmasTreeProps {
   wishes: WishItem[]
   themeId: TreeThemeId
   page: number

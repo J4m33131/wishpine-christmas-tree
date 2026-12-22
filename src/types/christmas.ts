@@ -35,6 +35,8 @@ export interface WishItem {
   songTitle?: string
   songUrl?: string
   isVip?: boolean
+  /** Saved on this device only: the cloud has not accepted it yet, so nobody else can see it. */
+  pendingSync?: boolean
 }
 
 export interface SupporterStatus {
