@@ -18,7 +18,15 @@ export type SceneId =
 
 export type SnowStyle = 'off' | 'white' | 'gold'
 
-export type MusicTrackId = 'wish' | 'silent' | 'jingle'
+export type MusicTrackId =
+  | 'wish'
+  | 'silent'
+  | 'jingle'
+  | 'noel'
+  | 'deck'
+  | 'tannenbaum'
+  | 'joy'
+  | 'wenceslas'
 
 export interface WishItem {
   id: string

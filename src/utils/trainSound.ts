@@ -1,7 +1,7 @@
 import { ensureContext } from './musicBox'
 
 const LOOP_URL = '/sounds/toy-train.wav' // wav, not mp3: mp3 padding leaves a gap at the loop point
-const VOLUME = 0.32
+const VOLUME = 0.1
 
 let loop: Promise<AudioBuffer> | null = null
 let playing: { source: AudioBufferSourceNode; gain: GainNode } | null = null

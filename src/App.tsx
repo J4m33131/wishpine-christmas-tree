@@ -251,6 +251,7 @@ export function App() {
   }, [initialState.urlTreeId])
 
   useEffect(() => {
+    musicBoxPlayer.onTrackChange = setMusicTrack
     return () => musicBoxPlayer.stop()
   }, [])
 
@@ -1104,7 +1105,7 @@ export function App() {
                 })}
               </div>
 
-              {/* 3 Music Box Tracks */}
+              {/* Music Box Tracks */}
               <div className="pt-1 border-t border-white/10 space-y-1.5">
                 <p className="text-[11px] text-amber-200/80 flex items-center gap-1">
                   <Music className="w-3 h-3" />
