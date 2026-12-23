@@ -26,6 +26,11 @@ const TEMPLATES: Array<{ id: StoryCardTemplate; label: string }> = [
   { id: 'midnight', label: 'ราตรีทองคำ' },
 ]
 
+// iPadOS reports itself as a Mac, so touch points tell them apart
+const IS_IOS =
+  /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+  (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+
 export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
   isOpen,
   mode,
@@ -118,7 +123,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
 
   if (!isOpen) return null
 
-  const handleDownload = () => {
+  const downloadFile = () => {
     if (!dataUrl) return
     const a = document.createElement('a')
     a.href = dataUrl
@@ -129,26 +134,31 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
     a.click()
   }
 
-  const handleNativeShare = async () => {
+  const shareFile = async (message: ShareData = {}) => {
     if (!dataUrl) return
     try {
       const res = await fetch(dataUrl)
       const blob = await res.blob()
       const file = new File([blob], 'wishpine-story.png', { type: 'image/png' })
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: 'WishPine 🎄 ต้นคริสต์มาสคำอธิษฐาน',
-          text: 'มาห้อยของขวัญขอพรบนต้นคริสต์มาสยักษ์ด้วยกันนะ! 🎁✨',
-        })
+        await navigator.share({ files: [file], ...message })
         return
       }
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return
       // Fall back to download
     }
-    handleDownload()
+    downloadFile()
   }
+
+  // iOS downloads land in Files; only its share sheet can save to Photos (image alone, no text)
+  const handleSave = () => (IS_IOS ? shareFile() : downloadFile())
+
+  const handleNativeShare = () =>
+    shareFile({
+      title: 'WishPine 🎄 ต้นคริสต์มาสคำอธิษฐาน',
+      text: 'มาห้อยของขวัญขอพรบนต้นคริสต์มาสยักษ์ด้วยกันนะ! 🎁✨',
+    })
 
   return (
     <div
@@ -233,7 +243,7 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
           <button
             type="button"
             disabled={!dataUrl}
-            onClick={handleDownload}
+            onClick={handleSave}
             className="py-3 px-3 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-300 hover:brightness-105 active:scale-[0.98] text-slate-950 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition cursor-pointer disabled:opacity-50"
           >
             <Download className="w-4 h-4 shrink-0" />
@@ -250,6 +260,11 @@ export const ShareStoryModal: React.FC<ShareStoryModalProps> = ({
             <span>แชร์ลง Story</span>
           </button>
         </div>
+        {IS_IOS && (
+          <p className="shrink-0 mt-2 text-[11px] text-slate-300 text-center">
+            กดบันทึกรูป แล้วเลือก “บันทึกภาพ” (Save Image) รูปจะเข้าคลังรูปเลย
+          </p>
+        )}
       </div>
     </div>
   )
