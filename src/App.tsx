@@ -74,7 +74,7 @@ import {
   compressAndSaveCustomBackground,
   loadCustomBackground,
 } from './utils/imageUpload'
-import { MUSIC_TRACKS, musicBoxPlayer, playSparkleChime } from './utils/musicBox'
+import { MUSIC_TRACKS, musicPlayer, playSparkleChime } from './utils/musicBox'
 
 // Only devices without WebGL (or a failed 3D download) ever fetch the 2D tree
 const loadFlatTree = () =>
@@ -206,7 +206,7 @@ export function App() {
   const [snowStyle, setSnowStyle] = useState<SnowStyle>('white')
   const [floatingWishesEnabled, setFloatingWishesEnabled] = useState(true)
   const [musicEnabled, setMusicEnabled] = useState(false)
-  const [musicTrack, setMusicTrack] = useState<MusicTrackId>('wish')
+  const [musicTrack, setMusicTrack] = useState<MusicTrackId>('jingle')
   const [toast, setToast] = useState<string | null>(initialState.sharedToast)
 
   const showToast = (msg: string) => {
@@ -251,8 +251,9 @@ export function App() {
   }, [initialState.urlTreeId])
 
   useEffect(() => {
-    musicBoxPlayer.onTrackChange = setMusicTrack
-    return () => musicBoxPlayer.stop()
+    musicPlayer.onTrackChange = setMusicTrack
+    musicPlayer.onStop = () => setMusicEnabled(false)
+    return () => musicPlayer.stop()
   }, [])
 
   const activePersonalTree = useMemo(() => {
@@ -386,24 +387,21 @@ export function App() {
 
   const handleToggleMusic = () => {
     if (musicEnabled) {
-      musicBoxPlayer.stop()
+      musicPlayer.stop()
       setMusicEnabled(false)
     } else {
-      musicBoxPlayer.start(musicTrack)
+      musicPlayer.start(musicTrack)
       setMusicEnabled(true)
       const trackLabel = MUSIC_TRACKS.find((t) => t.id === musicTrack)?.label
-      showToast(`เปิดเพลงกล่องดนตรี: ${trackLabel} 🎵`)
+      showToast(`เปิดเพลงคริสต์มาส: ${trackLabel} 🎵`)
     }
   }
 
   const handleSelectTrack = (id: MusicTrackId) => {
     const info = MUSIC_TRACKS.find((t) => t.id === id)
     setMusicTrack(id)
-    musicBoxPlayer.setTrack(id)
-    if (!musicEnabled) {
-      musicBoxPlayer.start(id)
-      setMusicEnabled(true)
-    }
+    musicPlayer.start(id)
+    setMusicEnabled(true)
     showToast(`เปลี่ยนเพลงเป็น ${info?.label} 🎵`)
   }
 
@@ -498,7 +496,7 @@ export function App() {
   // Auto-pause background music box when opening a wish card that has an attached song
   const openWishCard = (w: WishItem) => {
     if (musicEnabled && (w.songUrl || w.songTitle)) {
-      musicBoxPlayer.stop()
+      musicPlayer.stop()
       setMusicEnabled(false)
     }
     setSelectedWish(w)
@@ -748,8 +746,8 @@ export function App() {
                   ? 'bg-amber-400/25 border-amber-300/60 text-amber-200'
                   : 'bg-white/8 border-white/15 text-slate-200 hover:bg-white/15'
               }`}
-              title={musicEnabled ? 'ปิดเพลงกล่องดนตรี' : 'เปิดเพลงกล่องดนตรี'}
-              aria-label="สลับเพลงกล่องดนตรี"
+              title={musicEnabled ? 'ปิดเพลงคริสต์มาส' : 'เปิดเพลงคริสต์มาส'}
+              aria-label="สลับเพลงคริสต์มาส"
             >
               {musicEnabled ? <Volume2 className="w-3.5 h-3.5 sm:w-4 sm:h-4" /> : <VolumeX className="w-3.5 h-3.5 sm:w-4 sm:h-4" />}
             </button>
@@ -1105,11 +1103,11 @@ export function App() {
                 })}
               </div>
 
-              {/* Music Box Tracks */}
+              {/* Music Tracks */}
               <div className="pt-1 border-t border-white/10 space-y-1.5">
                 <p className="text-[11px] text-amber-200/80 flex items-center gap-1">
                   <Music className="w-3 h-3" />
-                  <span>เพลงกล่องดนตรี</span>
+                  <span>เพลงคริสต์มาส</span>
                 </p>
                 <div className="flex flex-wrap gap-1.5">
                   {MUSIC_TRACKS.map((t) => {

@@ -7,7 +7,7 @@
   ],
   "headers": [
     {
-      "source": "/(trees|backgrounds|ornaments)/(.*)",
+      "source": "/(trees|backgrounds|ornaments|sounds/music)/(.*)",
       "headers": [
         {
           "key": "Cache-Control",
