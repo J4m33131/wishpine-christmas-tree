@@ -10,6 +10,7 @@ import {
   Heart,
   Image as ImageIcon,
   List,
+  LoaderPinwheel,
   Lock,
   MapPin,
   MessageCircle,
@@ -93,6 +94,9 @@ const DonateModal = lazy(() =>
 )
 const HangWishModal = lazy(() =>
   import('./components/HangWishModal').then((m) => ({ default: m.HangWishModal })),
+)
+const LuckyWheelModal = lazy(() =>
+  import('./components/LuckyWheelModal').then((m) => ({ default: m.LuckyWheelModal })),
 )
 const ShareStoryModal = lazy(() =>
   import('./components/ShareStoryModal').then((m) => ({ default: m.ShareStoryModal })),
@@ -193,6 +197,7 @@ export function App() {
     mode: 'tree' | 'wish'
     wish?: WishItem | null
   }>({ open: false, mode: 'tree', wish: null })
+  const [isWheelOpen, setIsWheelOpen] = useState(false)
   const [selectedWish, setSelectedWish] = useState<WishItem | null>(null)
   const [justHungWish, setJustHungWish] = useState<WishItem | null>(null)
   const [highlightedWishId, setHighlightedWishId] = useState<string | null>(null)
@@ -624,6 +629,7 @@ export function App() {
     isHangModalOpen ||
     isCreateTreeOpen ||
     isDonateOpen ||
+    isWheelOpen ||
     storyModal.open ||
     selectedWish !== null
 
@@ -961,6 +967,17 @@ export function App() {
           </div>
         )}
       </main>
+
+      {!riding && !pickMode && (mode === 'community' || activePersonalTree) && (
+        <button
+          type="button"
+          onClick={() => setIsWheelOpen(true)}
+          className="fixed bottom-32 left-2.5 sm:left-5 sm:bottom-37 z-20 inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#1b5238] hover:bg-[#236846] border border-amber-300/60 text-amber-50 text-xs sm:text-sm font-semibold shadow-lg transition cursor-pointer whitespace-nowrap"
+        >
+          <LoaderPinwheel className="w-4 h-4 text-amber-300" />
+          <span>จับสลาก</span>
+        </button>
+      )}
 
       {/* Safe-Area Floating Bottom Action Dock */}
       {!riding && (mode === 'community' || activePersonalTree) && (
@@ -1437,6 +1454,17 @@ export function App() {
             isOpen={isDonateOpen}
             onClose={() => setIsDonateOpen(false)}
             onThankYou={handleDonateThankYou}
+          />
+        )}
+
+        {isWheelOpen && (
+          <LuckyWheelModal
+            wishes={wishes}
+            onClose={() => setIsWheelOpen(false)}
+            onWin={() => {
+              playSparkleChime()
+              fireFestiveConfetti()
+            }}
           />
         )}
 
